@@ -45,4 +45,3 @@
 - [ ] Cross-test with NostrKey browser extension (human ↔ bot encrypted messaging)
 - [ ] Build example: OpenClaw bot that manages its own Nostr profile
 - [ ] Build example: two bots communicating via NIP-44 encrypted DMs
-- [ ] Explore nostrkeep integration (vault-style key management for fleets of bots)
