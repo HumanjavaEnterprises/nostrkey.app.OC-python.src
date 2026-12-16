@@ -53,7 +53,7 @@ class TestNIP44UnpadValidation:
 
     def test_oversized_padding_raises(self):
         # Declares 5 bytes (canonical padded length 32, total 34) but the
-        # buffer carries 64 bytes of padded content — inconsistent padding
+        # buffer carries 64 bytes of padded content: inconsistent padding
         padded = b"\x00\x05" + b"hello" + b"\x00" * 59
         with pytest.raises(ValueError):
             _unpad_plaintext(padded)

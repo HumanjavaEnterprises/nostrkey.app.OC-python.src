@@ -57,7 +57,7 @@ def _unpad_plaintext(padded: bytes) -> bytes:
     """Remove padding from decrypted plaintext, validating per NIP-44 v2.
 
     The declared length must be non-zero and the total buffer length must be
-    exactly 2 + calc_padded_len(declared_len) — inconsistent padding is
+    exactly 2 + calc_padded_len(declared_len); inconsistent padding is
     rejected rather than silently accepted.
     """
     if len(padded) < 2:
@@ -159,7 +159,7 @@ def decrypt(recipient_nsec: str, sender_npub: str, ciphertext_b64: str) -> str:
     # Verify HMAC
     expected_mac = hmac.new(hmac_key, nonce + encrypted, hashlib.sha256).digest()
     if not hmac.compare_digest(mac, expected_mac):
-        raise ValueError("HMAC verification failed — message tampered or wrong key")
+        raise ValueError("HMAC verification failed: message tampered or wrong key")
 
     from nostrkey._chacha20 import chacha20_encrypt
 

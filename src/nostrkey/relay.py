@@ -136,7 +136,7 @@ class RelayClient:
         Returns True if the relay accepted the event.
         """
         if not self._ws:
-            raise RuntimeError("Not connected — use 'async with RelayClient(url) as relay:'")
+            raise RuntimeError("Not connected; use 'async with RelayClient(url) as relay:'")
 
         msg = json.dumps(["EVENT", event.to_dict()])
         await self._ws.send(msg)
@@ -160,7 +160,7 @@ class RelayClient:
             NostrEvent objects matching the filters.
         """
         if not self._ws:
-            raise RuntimeError("Not connected — use 'async with RelayClient(url) as relay:'")
+            raise RuntimeError("Not connected; use 'async with RelayClient(url) as relay:'")
 
         sub_id = subscription_id or str(uuid.uuid4())
         msg = json.dumps(["REQ", sub_id, *filters])

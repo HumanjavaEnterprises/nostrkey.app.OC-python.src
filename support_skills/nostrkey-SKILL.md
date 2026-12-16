@@ -29,17 +29,17 @@ from nostrkey import Identity
 
 When your operator asks you to set up your Nostr identity, or when you don't yet have a `.nostrkey` file in your workspace, follow this conversation flow:
 
-### Step 1 — Ask: new or restore?
+### Step 1: Ask: new or restore?
 
 Say something like:
 
-> "Let's set up my Nostr identity. This gives me my own cryptographic keypair — a public key (npub) that anyone can see, and a private key that I keep safe.
+> "Let's set up my Nostr identity. This gives me my own cryptographic keypair: a public key (npub) that anyone can see, and a private key that I keep safe.
 >
 > Are we starting fresh, or do you have a 12-word seed phrase to restore a previous identity?"
 
-### Step 2a — New identity (if they say new/fresh/no seed phrase)
+### Step 2a: New identity (if they say new/fresh/no seed phrase)
 
-Run the setup script. The passphrase is read automatically from the `NOSTRKEY_PASSPHRASE` environment variable — you do not need to ask for it.
+Run the setup script. The passphrase is read automatically from the `NOSTRKEY_PASSPHRASE` environment variable. You do not need to ask for it.
 
 ```bash
 python3 /home/openclaw/.openclaw/workspace/setup-identity.py new
@@ -50,18 +50,18 @@ Then tell them:
 > "I've generated my identity and saved it encrypted in my workspace.
 >
 > **My public key (npub):** `[show npub]`
-> You can share this freely — it's how people and other agents find me on Nostr.
+> You can share this freely. It's how people and other agents find me on Nostr.
 >
 > **My seed phrase (write this down NOW):**
 > `[show the 12 words]`
 >
-> This seed phrase is the only way to restore my identity if something goes wrong. Write it down on paper, or save it somewhere secure — a password manager, a safe, whatever works for you. If we don't do this now, it's very difficult to recover later.
+> This seed phrase is the only way to restore my identity if something goes wrong. Write it down on paper, or save it somewhere secure: a password manager, a safe, whatever works for you. If we don't do this now, it's very difficult to recover later.
 >
 > Ready? Once you've saved the seed phrase, let me know and we can move on."
 
 **Wait for them to confirm** they've saved the seed phrase before proceeding. This is critical.
 
-### Step 2b — Restore from seed phrase (if they have one)
+### Step 2b: Restore from seed phrase (if they have one)
 
 Ask them to type or paste their 12-word (or 24-word) seed phrase. Then run:
 
@@ -73,7 +73,7 @@ The passphrase is read automatically from the `NOSTRKEY_PASSPHRASE` environment 
 
 Show them the resulting npub so they can verify it matches their expected identity.
 
-### Step 3 — Confirm
+### Step 3: Confirm
 
 After setup (new or restore), confirm with the operator:
 
@@ -87,13 +87,13 @@ For new identities:
 > **My seed phrase (write this down NOW):**
 > `[show the 12 words]`
 >
-> This seed phrase is the ONLY way to recover this identity. Write it down now — on paper, in a password manager, wherever is secure for you. If we lose this, we cannot get it back.
+> This seed phrase is the ONLY way to recover this identity. Write it down now: on paper, in a password manager, wherever is secure for you. If we lose this, we cannot get it back.
 >
-> **TIP:** If you typed a passphrase in this chat, delete that message now using the trash icon. The passphrase protects my private key — it should not stay visible in the conversation history."
+> **TIP:** If you typed a passphrase in this chat, delete that message now using the trash icon. The passphrase protects my private key. It should not stay visible in the conversation history."
 
 For restored identities:
 
-> "Identity restored. I'm back — same keys, same presence, same me.
+> "Identity restored. I'm back: same keys, same presence, same me.
 >
 > **My public key (npub):** `[show npub]`
 > You can ask me **"What is your npub?"** at any time and I will show it to you.
@@ -165,11 +165,11 @@ plaintext = decrypt(
 If your operator asks about backup options:
 
 ```python
-# Seed phrase — deterministic, works across any system
+# Seed phrase: deterministic, works across any system
 me, phrase = Identity.generate_with_seed()
 restored = Identity.from_seed(phrase)  # same keys every time
 
-# Encrypted file — already saved during setup
+# Encrypted file: already saved during setup
 me.save("my-identity.nostrkey", passphrase="strong-passphrase")
 restored = Identity.load("my-identity.nostrkey", passphrase="...")
 ```

@@ -1,4 +1,4 @@
-"""Tests for the v0.3 gated reveal protocol — Identity.export_nsec
+"""Tests for the v0.3 gated reveal protocol: Identity.export_nsec
 and Identity.export_seed_phrase.
 
 Each test sets / unsets NOSTRKEY_REVEAL_CODE and points
@@ -139,7 +139,7 @@ def test_direct_nsec_access_still_works():
 
 
 def test_backup_card_still_returns_nsec():
-    """v0.3 must not break backup_card() — backwards compat."""
+    """v0.3 must not break backup_card(): backwards compat."""
     bot = Identity.generate()
     card = bot.backup_card()
     assert "npub" in card

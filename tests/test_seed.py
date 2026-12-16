@@ -8,7 +8,7 @@ from nostrkey.seed import generate_seed_phrase, validate_seed_phrase, seed_phras
 
 
 class TestNIP06KnownAnswerVectors:
-    """Official NIP-06 test vectors — locks the cross-implementation contract.
+    """Official NIP-06 test vectors: locks the cross-implementation contract.
 
     mnemonic -> private key hex -> npub, per
     https://github.com/nostr-protocol/nips/blob/master/06.md

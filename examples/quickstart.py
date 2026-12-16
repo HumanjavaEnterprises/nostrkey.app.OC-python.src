@@ -1,4 +1,4 @@
-"""Quick start example — create an OpenClaw bot identity and sign an event."""
+"""Quick start example: create an OpenClaw bot identity and sign an event."""
 
 from nostrkey import Identity
 

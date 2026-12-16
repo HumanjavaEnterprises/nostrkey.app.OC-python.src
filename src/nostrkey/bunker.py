@@ -69,7 +69,7 @@ class BunkerClient:
             raise ValueError(f"Expected bunker:// URL, got {parsed.scheme}://")
 
         # Normalize the remote signer pubkey to 64-char hex. Relay filters,
-        # p-tags, and response checks all require hex — an npub would match
+        # p-tags, and response checks all require hex; an npub would match
         # nothing and hang forever.
         remote = parsed.netloc
         if remote.startswith("npub"):
@@ -163,7 +163,7 @@ class BunkerClient:
             TimeoutError: If no response arrives within `timeout` seconds.
         """
         if not self._ws or not self._remote_pubkey:
-            raise RuntimeError("Not connected — call connect() first")
+            raise RuntimeError("Not connected; call connect() first")
 
         request_id = str(uuid.uuid4())
         request = json.dumps({"id": request_id, "method": method, "params": params})

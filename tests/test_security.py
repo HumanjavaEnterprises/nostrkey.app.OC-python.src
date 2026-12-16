@@ -1,4 +1,4 @@
-"""Tests for security hardening — relay validation, key validation, identity edge cases."""
+"""Tests for security hardening: relay validation, key validation, identity edge cases."""
 
 import os
 import socket

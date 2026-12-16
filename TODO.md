@@ -1,4 +1,4 @@
-# TODO — NostrKey Python SDK
+# TODO: NostrKey Python SDK
 
 ## ClawHub / OpenClaw Integration
 
@@ -22,7 +22,7 @@
 - [ ] Add integration tests against a local relay (e.g. `strfry` in Docker)
 - [ ] Add NIP-44 test vectors from the official spec
 - [ ] Add bunker integration tests with mock signer
-- [ ] Set up GitHub Actions CI (lint + test on Python 3.10–3.13)
+- [ ] Set up GitHub Actions CI (lint + test on Python 3.10-3.13)
 - [ ] Add code coverage reporting
 
 ## Documentation & Distribution

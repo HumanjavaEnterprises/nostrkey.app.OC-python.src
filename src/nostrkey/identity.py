@@ -3,7 +3,7 @@
 Provides a simple interface for creating, saving, loading, and using
 a Nostr identity for AI entities.
 
-v0.3 adds the **gated reveal protocol** — ``Identity.export_nsec()``
+v0.3 adds the **gated reveal protocol**. ``Identity.export_nsec()``
 and ``Identity.export_seed_phrase()`` require:
 - ``NOSTRKEY_REVEAL_CODE`` env var set on the host
 - A matching ``confirmation_code`` argument (constant-time compared)
@@ -59,7 +59,7 @@ def _audit_log_path() -> pathlib.Path:
 
 
 def _audit(action: str, outcome: str, purpose: str = "") -> None:
-    """Append a single line to the reveal audit log. Best-effort —
+    """Append a single line to the reveal audit log. Best-effort:
     never raises (audit failure must not block legitimate exports)."""
     try:
         path = _audit_log_path()
@@ -83,14 +83,14 @@ def _check_reveal_code(supplied: str) -> tuple[bool, Optional[str]]:
         return False, (
             "NOSTRKEY_REVEAL_CODE env var is not set on this host. "
             "The operator must set it before any nsec or seed phrase can "
-            "be exported via the gated path. This is intentional — the "
+            "be exported via the gated path. This is intentional: the "
             "env var is the operator's proof-of-presence."
         )
     supplied = (supplied or "").strip()
     if not supplied:
         return False, "confirmation_code is required and must be a non-empty string."
     if not secrets.compare_digest(supplied.encode("utf-8"), expected.encode("utf-8")):
-        return False, "confirmation_code does not match NOSTRKEY_REVEAL_CODE — refusing export."
+        return False, "confirmation_code does not match NOSTRKEY_REVEAL_CODE; refusing export."
     return True, None
 
 
@@ -263,7 +263,7 @@ class Identity:
         if version not in (2, 3):
             if version == 1:
                 raise ValueError(
-                    "Version 1 identity files are no longer supported — re-save with a current version"
+                    "Version 1 identity files are no longer supported; re-save with a current version"
                 )
             raise ValueError(f"Unsupported identity file version: {version}")
 
@@ -310,7 +310,7 @@ class Identity:
     def export_token(self, passphrase: str) -> str:
         """Export the identity as a single encrypted string.
 
-        Portable format — paste into a password manager, a DM to yourself,
+        Portable format: paste into a password manager, a DM to yourself,
         or an environment variable. Uses the same ChaCha20-Poly1305 AEAD
         encryption as save(), but returns a string instead of writing a file.
 
@@ -383,7 +383,7 @@ class Identity:
         return cls.from_hex(privkey_bytes.hex())
 
     def export_nsec(self, confirmation_code: str, purpose: str) -> str:
-        """Gated nsec retrieval — the canonical path for exporting the
+        """Gated nsec retrieval: the canonical path for exporting the
         private key when an LLM-mediated agent is in the loop.
 
         Requires:

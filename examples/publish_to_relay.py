@@ -1,4 +1,4 @@
-"""Example — create an identity and publish an event to a relay."""
+"""Example: create an identity and publish an event to a relay."""
 
 import asyncio
 

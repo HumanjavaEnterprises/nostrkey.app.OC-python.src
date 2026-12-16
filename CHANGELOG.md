@@ -1,18 +1,25 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- Adopted the shared open source repo standard: SECURITY.md with private GitHub reporting, CONTRIBUTING.md, CODE_OF_CONDUCT.md, issue and pull request templates, and a Support section in the README. All contact goes through GitHub.
+- Punctuation cleanup across docs, comments and messages. No behavior change.
+
 ## [0.3.6] - 2026-12-16
 
 ### Fixed
 
 - Replaced the retired NostrKeep relay in the `RelayClient` docstring and a security test fixture with `wss://relay.nostrkey.com`, the NIP-46 bunker relay (kind 24133). Added a test that fails if a shipped file names the retired relay.
 
-## 0.3.5 — 2026-07-21
+## [0.3.5] - 2026-07-21
 
 ### Security
 
 - **Lifted the `cryptography` ceiling to clear four transitive CVEs.** The
   dependency was capped at `cryptography<45.0`, which pinned consumers to
-  `cryptography` 44.0.3 — a release carrying four advisories (PYSEC-2026-35,
+  `cryptography` 44.0.3, a release carrying four advisories (PYSEC-2026-35,
   PYSEC-2026-2141, GHSA-537c-gmf6-5ccf, and a related OpenSSL fix). Because
   every OpenClaw package that depends on `nostrkey` inherited this cap, the
   vulnerable `cryptography` shipped across the whole family. The pin is now
@@ -21,7 +28,7 @@
   `pip-audit` are green on `cryptography` 49; no source changes were required
   (the SDK uses only stable `cryptography` primitives).
 
-## 0.3.4 — 2026-07-17
+## [0.3.4] - 2026-07-17
 
 ### Security
 - **Relay SSRF guard now checks resolved DNS addresses, not just IP
@@ -31,12 +38,12 @@
   metadata, `127.0.0.1`) bypassed the guard entirely. Hostnames are now
   resolved via `getaddrinfo` and EVERY resolved address is checked against
   the block list (loopback, private, link-local, reserved, multicast,
-  unspecified — with IPv4-mapped IPv6 unwrapped). Unresolvable hostnames
+  unspecified; with IPv4-mapped IPv6 unwrapped). Unresolvable hostnames
   fail closed with `ValueError`. IPv6 unspecified (`[::]`) literals are now
   also rejected. Note: validation resolves at check time; full DNS-rebinding
   protection would additionally require pinning the vetted IP for the dial.
 
-## 0.3.3 — 2026-07-17
+## [0.3.3] - 2026-07-17
 
 ### Fixed
 - **NIP-46 bunker `connect()` sent the wrong params.** It sent the client's own

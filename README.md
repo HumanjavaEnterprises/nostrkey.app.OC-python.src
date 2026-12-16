@@ -10,15 +10,15 @@ A Python SDK for OpenClaw AI entities to generate Nostr keypairs, sign events, e
 
 ## Why?
 
-AI agents need identity. Not a shared API key — their *own* keypair, their own signature, their own verifiable presence on an open protocol. That's what this SDK gives them.
+AI agents need identity. Not a shared API key. Their *own* keypair, their own signature, their own verifiable presence on an open protocol. That's what this SDK gives them.
 
 **A few things your bot can do with its own npub:**
 
-- **Sign its own work** — every post, response, or action is cryptographically signed. Anyone can verify it came from your bot, not an impersonator.
-- **Send and receive encrypted messages** — private communication between your bot and its human, or between bots, using NIP-44 encryption. No platform middleman.
-- **Persist memory across sessions** — save encrypted identity files and reload them. Your bot picks up where it left off.
-- **Publish to the Nostr network** — your bot can post notes, respond to mentions, and interact on any Nostr relay. It's a first-class participant, not a wrapper around someone else's account.
-- **Delegate sensitive actions to a human** — via NIP-46 bunker, your bot can request its human sponsor to co-sign high-stakes events. The human stays in the loop without holding the bot's keys.
+- **Sign its own work**: every post, response, or action is cryptographically signed. Anyone can verify it came from your bot, not an impersonator.
+- **Send and receive encrypted messages**: private communication between your bot and its human, or between bots, using NIP-44 encryption. No platform middleman.
+- **Persist memory across sessions**: save encrypted identity files and reload them. Your bot picks up where it left off.
+- **Publish to the Nostr network**: your bot can post notes, respond to mentions, and interact on any Nostr relay. It's a first-class participant, not a wrapper around someone else's account.
+- **Delegate sensitive actions to a human**: via NIP-46 bunker, your bot can request its human sponsor to co-sign high-stakes events. The human stays in the loop without holding the bot's keys.
 
 ## Install
 
@@ -28,7 +28,7 @@ pip install nostrkey
 
 No C compiler, no system libraries, no Homebrew. The `cryptography` package (the only native dependency) ships pre-built wheels for macOS, Linux, and Windows.
 
-**Python 3.10 – 3.14 supported.**
+**Python 3.10 to 3.14 supported.**
 
 ## Quick Start
 
@@ -60,27 +60,27 @@ asyncio.run(publish())
 
 ## Backup & Restore
 
-Three ways to back up an identity — choose what fits your context:
+Three ways to back up an identity. Choose what fits your context:
 
 ```python
-# 1. Seed phrase — 12 words, write on paper, deterministic
+# 1. Seed phrase: 12 words, write on paper, deterministic
 bot, phrase = Identity.generate_with_seed()
 print(phrase)  # "adult carpet exit glance grant office ..."
 restored = Identity.from_seed(phrase)  # same keys every time
 
-# 2. Encrypted token — paste into a password manager or env var
+# 2. Encrypted token: paste into a password manager or env var
 token = bot.export_token(passphrase="strong-passphrase")
 print(token)  # "nostrkey:v3:base64data..."
 restored = Identity.from_token(token, passphrase="strong-passphrase")
 
-# 3. Encrypted file — persistent storage
+# 3. Encrypted file: persistent storage
 bot.save("my-bot.nostrkey", passphrase="strong-passphrase")
 restored = Identity.load("my-bot.nostrkey", passphrase="strong-passphrase")
 
-# Backup card — structured view of all key formats
+# Backup card: structured view of all key formats
 card = bot.backup_card()
 print(card["npub"])     # public key
-print(card["nsec"])     # private key — store securely!
+print(card["nsec"])     # private key: store securely!
 ```
 
 ## NIP-44 Encryption
@@ -122,13 +122,13 @@ async def delegated_sign():
 
 | Module | What |
 |--------|------|
-| `nostrkey.identity` | High-level identity management — generate, import, sign, save, load, seed phrases, tokens |
+| `nostrkey.identity` | High-level identity management: generate, import, sign, save, load, seed phrases, tokens |
 | `nostrkey.seed` | BIP-39 seed phrase generation, validation, and NIP-06 key derivation |
 | `nostrkey.keys` | Keypair generation, bech32 encoding (npub/nsec), hex conversion |
 | `nostrkey.events` | Create, serialize, hash, and sign Nostr events (NIP-01) |
 | `nostrkey.crypto` | NIP-44 versioned encryption and decryption |
 | `nostrkey.bunker` | NIP-46 bunker client for delegated signing |
-| `nostrkey.relay` | Async WebSocket relay client — publish events, subscribe to filters |
+| `nostrkey.relay` | Async WebSocket relay client: publish events, subscribe to filters |
 
 ## NIPs Implemented
 
@@ -150,9 +150,9 @@ v0.2.0 was red-team audited with 15 findings fixed:
 - **Relay SSRF protection** blocks localhost, private IPs, reserved addresses
 - **Path traversal protection** on identity save/load
 - **Bunker response verification** confirms signer pubkey matches expected remote
-- **NIP-44 spec compliance** — correct padding algorithm and ECDH output
+- **NIP-44 spec compliance**: correct padding algorithm and ECDH output
 - **Constant-time comparisons** via `hmac.compare_digest` for all secret checks
-- **No key material in logs** — bunker logs scrubbed to DEBUG with type-only info
+- **No key material in logs**: bunker logs scrubbed to DEBUG with type-only info
 - **BIP-39 seed phrases** with correct y-parity BIP-32 derivation and zero-key guards
 - **Portable encrypted tokens** using the same ChaCha20-Poly1305 AEAD as file save
 - **69 tests** covering keys, events, identity, crypto, seed phrases, tokens, relay validation, and edge cases
@@ -171,7 +171,7 @@ clawhub install nostrkey
 
 ### Manual Setup
 
-Most OC deployments today can't use `clawhub install` — agents may not recognize the command, can't install pip packages at runtime (read-only filesystem), and can't discover files added to the workspace after bootstrap.
+Most OC deployments today can't use `clawhub install`: agents may not recognize the command, can't install pip packages at runtime (read-only filesystem), and can't discover files added to the workspace after bootstrap.
 
 The `support_skills/` folder contains ready-to-deploy workspace files that solve all three problems. See [`support_skills/README.md`](support_skills/README.md) for the full walkthrough.
 
@@ -215,7 +215,7 @@ Once your agent's identity is created, here are useful things to ask it:
 | "Sign a message" | Creates a cryptographically signed Nostr event |
 | "Send an encrypted message to npub1..." | NIP-44 encrypted DM to another Nostr identity |
 
-The npub is public — your agent can share it freely. The nsec and passphrase are private — they never need to appear in chat after initial setup.
+The npub is public: your agent can share it freely. The nsec and passphrase are private: they never need to appear in chat after initial setup.
 
 ## FAQ
 
@@ -223,7 +223,7 @@ The npub is public — your agent can share it freely. The nsec and passphrase a
 
 Most OC agents don't have a file-listing tool. They only "know about" files that were present at workspace bootstrap or that are explicitly referenced in boot documents (`BOOTSTRAP.md`, `TOOLS.md`, etc.).
 
-**Fix:** Paste the snippet from `support_skills/TOOLS-snippet.md` into your agent's `TOOLS.md`. Include the **full absolute path** to the skill file — smaller models (e.g., Qwen3 8B) may not construct the correct path from just a filename.
+**Fix:** Paste the snippet from `support_skills/TOOLS-snippet.md` into your agent's `TOOLS.md`. Include the **full absolute path** to the skill file. Smaller models (e.g., Qwen3 8B) may not construct the correct path from just a filename.
 
 ### Why doesn't `clawhub install nostrkey` work?
 
@@ -249,7 +249,7 @@ Smaller models may fail to match exact text when using edit tools, then retry en
 
 **Fix:** The updated SKILL.md (v0.2.6+) no longer instructs agents to edit workspace files during identity setup. Update your skill doc and restart the conversation.
 
-### I typed my passphrase in the chat — is that a problem?
+### I typed my passphrase in the chat. Is that a problem?
 
 The passphrase protects your agent's private key. If it stays in the conversation history, anyone with access to the chat logs could use it to unlock the identity file.
 
@@ -259,7 +259,7 @@ The passphrase protects your agent's private key. If it stays in the conversatio
 
 Don't paste raw nsec keys into the OC chat UI. Instead:
 
-- **Seed phrase** (recommended): Use `setup-identity.py restore 'word1 word2 ...' passphrase` — seed phrases are the standard recovery mechanism. Generate them during initial setup with `Identity.generate_with_seed()`.
+- **Seed phrase** (recommended): Use `setup-identity.py restore 'word1 word2 ...' passphrase`. Seed phrases are the standard recovery mechanism. Generate them during initial setup with `Identity.generate_with_seed()`.
 - **From the host**: Import via `docker exec` (see "Import an Existing Identity" above).
 - **Environment variable**: Set `NOSTR_NSEC` in your `.env` file and have the agent load it via `os.environ`.
 
@@ -273,3 +273,9 @@ Don't paste raw nsec keys into the OC chat UI. Instead:
 ## License
 
 MIT
+
+---
+
+## Support
+
+☕ If this project saved you time or taught you something, you can [buy me a coffee](https://buymeacoffee.com/vveerrgg). Built and shared freely by [@vveerrgg](https://github.com/vveerrgg).

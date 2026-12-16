@@ -31,7 +31,7 @@ def _derive_hardened(
         int.from_bytes(digest[:32], "big") + int.from_bytes(parent_key, "big")
     ) % _SECP256K1_ORDER
     if child_int == 0:
-        raise ValueError("Derived key is zero — astronomically unlikely, retry with next index")
+        raise ValueError("Derived key is zero; astronomically unlikely, retry with next index")
     return child_int.to_bytes(32, "big"), digest[32:]
 
 
@@ -52,7 +52,7 @@ def _derive_normal(
         int.from_bytes(digest[:32], "big") + int.from_bytes(parent_key, "big")
     ) % _SECP256K1_ORDER
     if child_int == 0:
-        raise ValueError("Derived key is zero — astronomically unlikely, retry with next index")
+        raise ValueError("Derived key is zero; astronomically unlikely, retry with next index")
     return child_int.to_bytes(32, "big"), digest[32:]
 
 
