@@ -1,7 +1,7 @@
 ---
 name: nostrkey
 description: Cryptographic identity SDK for AI agents: generate Nostr keypairs, sign events, encrypt messages, BIP-39 seed phrases, portable backup tokens. Zero C dependencies.
-version: 0.3.5
+version: 0.3.8
 metadata:
   openclaw:
     requires:

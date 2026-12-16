@@ -24,3 +24,4 @@ python -m build         # sdist + wheel
 ## Conventions
 - Python + pyproject (hatchling). Pure-Python crypto (`cryptography`), zero native build deps.
 - Public, MIT-licensed, open source.
+- Version must be bumped in 5 places: `pyproject.toml`, `src/nostrkey/__init__.py`, `clawhub/SKILL.md`, `clawhub/metadata.json`, `support_skills/nostrkey-SKILL.md`. `tests/test_doc_versions.py` checks the skill files.

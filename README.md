@@ -4,7 +4,7 @@
 
 A Python SDK for OpenClaw AI entities to generate Nostr keypairs, sign events, encrypt data, and manage their own identity on the Nostr protocol.
 
-**v0.3.5**: carries the coordinated 2026-07 correctness release. NIP-46 bunker `connect()` correctness, canonical NIP-44 v2 unpad, relay SSRF guard now checks resolved DNS addresses, and official NIP-06 known-answer test vectors. Zero C dependencies. `pip install nostrkey` just works.
+Zero C dependencies. `pip install nostrkey` just works.
 
 > **Coordinated 2026-07 correctness release.** The whole Nostr library family was audited together and is now verified against a shared spine of known-answer test vectors (NIP-44 v2, NIP-49, NIP-19 TLV, BIP-340) so encode/decode bugs can't hide inside self-round-trip tests. nostrkey carries that vector spine. These fixes are published on PyPI. See [`CHANGELOG.md`](./CHANGELOG.md).
 
@@ -143,7 +143,7 @@ async def delegated_sign():
 
 ## Security
 
-v0.2.0 was red-team audited with 15 findings fixed:
+v0.2.0 was red-team audited with 15 findings fixed, and 0.3.8 hardened how relays and identity files are handled:
 
 - **Identity files** encrypted with ChaCha20-Poly1305 AEAD (PBKDF2 600K iterations)
 - **Private key validation** rejects zero keys and out-of-range values
@@ -157,7 +157,7 @@ v0.2.0 was red-team audited with 15 findings fixed:
 - **No key material in logs**: bunker logs scrubbed to DEBUG with type-only info
 - **BIP-39 seed phrases** with correct y-parity BIP-32 derivation and zero-key guards
 - **Portable encrypted tokens** using the same ChaCha20-Poly1305 AEAD as file save
-- **69 tests** covering keys, events, identity, crypto, seed phrases, tokens, relay validation, and edge cases
+- **Tests** cover keys, events, identity, crypto, seed phrases, tokens, relay validation, bunker responses, and edge cases
 
 **Dependencies:** `cryptography` (OpenSSL-backed, ships binary wheels), `websockets`, `bech32`, `mnemonic`. No C compiler required.
 
@@ -181,7 +181,7 @@ The `support_skills/` folder contains ready-to-deploy workspace files that solve
 
 1. Add `nostrkey` to your Dockerfile:
    ```dockerfile
-   RUN pip3 install --no-cache-dir --break-system-packages nostrkey==0.3.5
+   RUN pip3 install --no-cache-dir --break-system-packages "nostrkey>=0.3.8"
    ```
 2. Add `NOSTRKEY_PASSPHRASE=yourpassphrase` to your `.env` file so the agent can sign autonomously without asking the operator each time
 3. Copy `support_skills/setup-identity.py`, `support_skills/show-identity.py`, and `support_skills/nostrkey-SKILL.md` into your OC workspace
