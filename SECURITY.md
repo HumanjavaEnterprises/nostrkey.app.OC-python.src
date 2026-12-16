@@ -30,6 +30,10 @@ reporting.
 - Key generation uses the `secrets` CSPRNG and the `cryptography` package's
   secp256k1. Reports about weak entropy sources or key derivation are in scope
   and high priority.
+- The BIP-340 Schnorr signing and verification code is pure Python and is not
+  constant-time: its running time depends on secret values. Do not use it
+  where an attacker can measure signing time precisely. Reports that turn this
+  into a practical key recovery are in scope.
 - The gated reveal path (`export_nsec` + `NOSTRKEY_REVEAL_CODE`) is a security
   boundary. Bypasses are in scope.
 - Vulnerabilities in dependencies should go to the upstream project first.

@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.3.8] - 2026-12-16
+
+### Security
+
+Two of these change default behaviour. Read them before upgrading.
+
+- **`RelayClient.subscribe` verifies events by default.** Every event from a relay is now checked with `verify_event` (id and signature), and events that fail are dropped. Malformed relay messages are skipped and no longer raise. Pass `verify=False` only if you verify events yourself.
+- **Plaintext `ws://` relay URLs are rejected by default.** `validate_relay_url` and `RelayClient` accept `wss://` only, unless you pass `allow_insecure=True`. `BunkerClient.connect` has no opt-out and needs a `wss://` relay.
+- `RelayClient.publish` waits for the `OK` message whose event id matches the published event and ignores unrelated messages. The overall wait is still 30 seconds.
+- `BunkerClient.sign_event` verifies the event the remote signer returns and checks that its kind, content, tags and created_at equal the request. It raises `ValueError` otherwise. The event pubkey is not constrained, because in NIP-46 the user key may differ from the signer's transport key.
+- `Identity.save` creates the identity file with mode 0600 and tightens an existing file to 0600. The reveal audit log is 0600, and its directory is 0700 when the library creates it.
+- Identity file paths: the old path traversal check never rejected anything and is gone. `save` and `load` now reject an empty path, a NUL byte, an existing directory and a symlink. There is no sandbox directory; the caller chooses where identity files live.
+- BIP-340: `schnorr_verify` returns False unless the public key is 32 bytes with x below the field prime, the message is 32 bytes and the signature is 64 bytes. `schnorr_sign` verifies its own signature before returning. `ecdh` rejects a public key that is not 32 bytes or has x at or above the field prime.
+- NIP-44 `decrypt` uses strict base64, rejects payloads above the v2 maximum (65603 bytes decoded), and raises a plain `ValueError` on bad base64.
+- Documented that the pure-Python Schnorr arithmetic is not constant-time (module docstring and SECURITY.md).
+
+### Changed
+
+- Widened the dependency pin to `cryptography>=48.0.1,<52.0`. Tests pass on `cryptography` 51.
+
+### Added
+
+- `nostrkey.events.event_from_dict` builds a `NostrEvent` from untrusted JSON and returns None if a field is missing or has the wrong type.
+
 ## [0.3.7] - 2026-12-16
 
 ### Changed

@@ -115,3 +115,26 @@ class TestNIP44EncryptDecrypt:
         short = base64.b64encode(b"\x02" + b"\x00" * 10).decode()
         with pytest.raises(ValueError, match="too short"):
             decrypt(alice.private_key_hex, bob.public_key_hex, short)
+
+    def test_invalid_base64_raises_value_error(self):
+        alice = Identity.generate()
+        bob = Identity.generate()
+        with pytest.raises(ValueError, match="base64"):
+            decrypt(bob.private_key_hex, alice.public_key_hex, "!!not base64!!" * 20)
+
+    def test_base64_with_junk_characters_rejected(self):
+        """Non-alphabet characters must not be silently discarded."""
+        alice = Identity.generate()
+        bob = Identity.generate()
+        ct = encrypt(alice.private_key_hex, bob.public_key_hex, "hello")
+        with pytest.raises(ValueError, match="base64"):
+            decrypt(bob.private_key_hex, alice.public_key_hex, ct[:10] + "\n \n" + ct[10:])
+
+    def test_oversized_payload_rejected(self):
+        import base64
+
+        alice = Identity.generate()
+        bob = Identity.generate()
+        payload = base64.b64encode(b"\x02" + b"\x00" * 65603).decode()
+        with pytest.raises(ValueError, match="too long"):
+            decrypt(bob.private_key_hex, alice.public_key_hex, payload)

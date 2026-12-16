@@ -148,8 +148,10 @@ v0.2.0 was red-team audited with 15 findings fixed:
 - **Identity files** encrypted with ChaCha20-Poly1305 AEAD (PBKDF2 600K iterations)
 - **Private key validation** rejects zero keys and out-of-range values
 - **Relay SSRF protection** blocks localhost, private IPs, reserved addresses
-- **Path traversal protection** on identity save/load
-- **Bunker response verification** confirms signer pubkey matches expected remote
+- **Relays are untrusted**: `RelayClient.subscribe` verifies every event's id and signature by default and drops failures; plaintext `ws://` needs `allow_insecure=True`
+- **Owner-only files**: identity files and the reveal audit log are written with mode 0600; save/load reject a directory or symlink target
+- **Not constant-time**: the pure-Python Schnorr arithmetic is not constant-time (see SECURITY.md)
+- **Bunker response verification** confirms signer pubkey matches expected remote, and that a returned signed event verifies and matches the request
 - **NIP-44 spec compliance**: correct padding algorithm and ECDH output
 - **Constant-time comparisons** via `hmac.compare_digest` for all secret checks
 - **No key material in logs**: bunker logs scrubbed to DEBUG with type-only info

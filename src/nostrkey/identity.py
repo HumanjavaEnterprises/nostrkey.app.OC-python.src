@@ -44,11 +44,41 @@ from nostrkey.keys import (
 
 
 def _validate_path(filepath: str) -> str:
-    """Resolve and validate a file path against path traversal attacks."""
-    resolved = os.path.realpath(filepath)
-    if ".." in resolved:
-        raise ValueError(f"Invalid path: path traversal detected in {filepath!r}")
-    return resolved
+    """Check that `filepath` can name a regular identity file.
+
+    Rejects an empty path, a path containing a NUL byte, and a target that
+    is an existing directory or a symlink. This is a sanity check, not a
+    sandbox: the caller chooses where identity files live, and any other
+    path the process can reach is accepted.
+
+    Returns:
+        The path, unchanged.
+    """
+    filepath = os.fspath(filepath)
+    if not filepath:
+        raise ValueError("Invalid path: must not be empty")
+    if "\x00" in filepath:
+        raise ValueError("Invalid path: must not contain a NUL byte")
+    if os.path.islink(filepath):
+        raise ValueError(f"Invalid path: {filepath!r} is a symlink")
+    if os.path.isdir(filepath):
+        raise ValueError(f"Invalid path: {filepath!r} is a directory")
+    return filepath
+
+
+def _open_private(path: str | os.PathLike, flags: int) -> int:
+    """Open `path` for writing as an owner-only (0600) file.
+
+    New files are created 0600; an existing file is tightened to 0600.
+    Symlinks are not followed where the platform supports O_NOFOLLOW.
+    """
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | flags | getattr(os, "O_NOFOLLOW", 0), 0o600)
+    try:
+        os.chmod(path, 0o600)
+    except OSError:
+        os.close(fd)
+        raise
+    return fd
 
 
 def _audit_log_path() -> pathlib.Path:
@@ -63,11 +93,13 @@ def _audit(action: str, outcome: str, purpose: str = "") -> None:
     never raises (audit failure must not block legitimate exports)."""
     try:
         path = _audit_log_path()
-        path.parent.mkdir(parents=True, exist_ok=True)
+        if not path.parent.exists():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.parent.chmod(0o700)
         ts = datetime.datetime.now(datetime.timezone.utc).isoformat()
         purpose_snip = (purpose or "").replace("\n", " ")[:200]
         line = f"{ts}\t{action}\t{outcome}\t{purpose_snip}\n"
-        with open(path, "a", encoding="utf-8") as f:
+        with os.fdopen(_open_private(path, os.O_APPEND), "a", encoding="utf-8") as f:
             f.write(line)
     except Exception:
         pass
@@ -211,6 +243,8 @@ class Identity:
         """Save the identity to an encrypted file.
 
         Uses PBKDF2 key derivation and ChaCha20-Poly1305 AEAD encryption.
+        The file is created owner-only (mode 0600); an existing file is
+        tightened to 0600.
 
         Args:
             filepath: Path to save the identity file.
@@ -235,7 +269,7 @@ class Identity:
             "encrypted_nsec": base64.b64encode(encrypted).decode(),
         }
 
-        with open(filepath, "w") as f:
+        with os.fdopen(_open_private(filepath, os.O_TRUNC), "w") as f:
             json.dump(data, f, indent=2)
 
     @classmethod

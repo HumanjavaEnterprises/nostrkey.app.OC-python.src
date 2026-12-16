@@ -205,3 +205,94 @@ async def test_connect_timeout_raises(monkeypatch):
     client = BunkerClient(client_priv)
     with pytest.raises(TimeoutError, match="connect"):
         await client.connect(f"bunker://{remote_pub}?relay={RELAY}", timeout=0.2)
+
+
+async def _connected_client(monkeypatch, responder):
+    client_priv, _ = generate_keypair()
+    ws = FakeWebSocket(responder)
+    patch_ws(monkeypatch, ws)
+    client = BunkerClient(client_priv)
+    await client.connect(f"bunker://{responder.remote_pub}?relay={RELAY}")
+    return client
+
+
+def make_signing_responder(mutate=None, user_privkey=None):
+    """Signer that answers sign_event by signing the requested event.
+
+    `mutate` edits the event template before signing (a dishonest signer);
+    `user_privkey` signs with a user key distinct from the transport key.
+    """
+    remote_priv, remote_pub = generate_keypair()
+    base = make_signer_responder(remote_priv, remote_pub)
+
+    def responder(ws, msg):
+        data = json.loads(msg)
+        if data[0] != "EVENT":
+            return base(ws, msg)
+        evt = data[1]
+        request = json.loads(decrypt(remote_priv, evt["pubkey"], evt["content"]))
+        if request["method"] != "sign_event":
+            return base(ws, msg)
+        template = json.loads(request["params"][0])
+        if mutate:
+            mutate(template)
+        signed = sign_event(user_privkey or remote_priv, UnsignedEvent(**template)).to_dict()
+        if mutate:
+            mutate(signed, signed=True)
+        response = {"id": request["id"], "result": json.dumps(signed)}
+        ciphertext = encrypt(remote_priv, evt["pubkey"], json.dumps(response))
+        wrapper = sign_event(
+            remote_priv,
+            UnsignedEvent(kind=24133, content=ciphertext, tags=[["p", evt["pubkey"]]]),
+        )
+        return [json.dumps(["EVENT", base.state["sub_id"], wrapper.to_dict()])]
+
+    responder.remote_pub = remote_pub
+    return responder
+
+
+async def test_sign_event_returns_verified_event(monkeypatch):
+    client = await _connected_client(monkeypatch, make_signing_responder())
+    signed = await client.sign_event(kind=1, content="hello", tags=[["t", "x"]])
+    assert (signed.kind, signed.content, signed.tags) == (1, "hello", [["t", "x"]])
+
+
+async def test_sign_event_accepts_user_key_distinct_from_transport_key(monkeypatch):
+    user_priv, user_pub = generate_keypair()
+    client = await _connected_client(monkeypatch, make_signing_responder(user_privkey=user_priv))
+    signed = await client.sign_event(kind=1, content="hello")
+    assert signed.pubkey == user_pub
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [("content", "something else"), ("kind", 0), ("tags", [["p", "ab" * 32]]), ("created_at", 1)],
+)
+async def test_sign_event_rejects_validly_signed_but_different_event(monkeypatch, field, value):
+    def mutate(evt, signed=False):
+        if not signed:
+            evt[field] = value
+
+    client = await _connected_client(monkeypatch, make_signing_responder(mutate))
+    with pytest.raises(ValueError, match="does not match"):
+        await client.sign_event(kind=1, content="hello")
+
+
+async def test_sign_event_rejects_bad_signature(monkeypatch):
+    def mutate(evt, signed=False):
+        if signed:
+            evt["sig"] = "00" * 64
+
+    client = await _connected_client(monkeypatch, make_signing_responder(mutate))
+    with pytest.raises(ValueError, match="verification"):
+        await client.sign_event(kind=1, content="hello")
+
+
+async def test_sign_event_rejects_malformed_event(monkeypatch):
+    def mutate(evt, signed=False):
+        if signed:
+            del evt["sig"]
+
+    client = await _connected_client(monkeypatch, make_signing_responder(mutate))
+    with pytest.raises(ValueError, match="malformed"):
+        await client.sign_event(kind=1, content="hello")

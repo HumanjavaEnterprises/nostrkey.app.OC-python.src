@@ -15,7 +15,13 @@ from urllib.parse import parse_qs, urlparse
 import websockets
 
 from nostrkey.crypto import decrypt, encrypt
-from nostrkey.events import NostrEvent, UnsignedEvent, sign_event
+from nostrkey.events import (
+    NostrEvent,
+    UnsignedEvent,
+    event_from_dict,
+    sign_event,
+    verify_event,
+)
 from nostrkey.keys import _validate_hex_key, npub_to_hex, private_key_to_public_key
 from nostrkey.relay import validate_relay_url
 
@@ -125,8 +131,18 @@ class BunkerClient:
             content: Event content.
             tags: Optional event tags.
 
+        The returned event is checked before it is handed back: its id and
+        signature must verify, and its kind, content, tags and created_at
+        must equal what was requested. The event pubkey is not constrained,
+        because in NIP-46 the user key may differ from the signer's
+        transport key.
+
         Returns:
             Signed NostrEvent if approved, None if rejected.
+
+        Raises:
+            ValueError: If the signer returns a malformed event, one that
+                fails verification, or one that differs from the request.
         """
         unsigned = UnsignedEvent(kind=kind, content=content, tags=tags or [])
         event_json = json.dumps({
@@ -137,8 +153,19 @@ class BunkerClient:
         })
         response = await self._send_request("sign_event", [event_json])
         if response and response.get("result"):
-            evt = json.loads(response["result"])
-            return NostrEvent(**evt)
+            event = event_from_dict(json.loads(response["result"]))
+            if event is None:
+                raise ValueError("Remote signer returned a malformed event")
+            if not verify_event(event):
+                raise ValueError("Remote signer returned an event that fails verification")
+            if (event.kind, event.content, event.tags, event.created_at) != (
+                unsigned.kind,
+                unsigned.content,
+                unsigned.tags,
+                unsigned.created_at,
+            ):
+                raise ValueError("Remote signer returned an event that does not match the request")
+            return event
         return None
 
     async def get_public_key(self) -> str | None:

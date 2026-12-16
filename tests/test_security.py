@@ -6,7 +6,9 @@ import tempfile
 
 import pytest
 
+import nostrkey._secp256k1 as secp
 from nostrkey import Identity
+from nostrkey.identity import _validate_path
 from nostrkey.keys import _validate_private_key
 from nostrkey.relay import validate_relay_url
 
@@ -36,9 +38,18 @@ class TestRelayValidation:
         monkeypatch.setattr(socket, "getaddrinfo", _fake_getaddrinfo("8.8.8.8"))
         validate_relay_url("wss://relay.damus.io")
 
-    def test_valid_ws(self, monkeypatch):
+    def test_rejects_ws_by_default(self, monkeypatch):
         monkeypatch.setattr(socket, "getaddrinfo", _fake_getaddrinfo("8.8.8.8"))
-        validate_relay_url("ws://relay.example.com")
+        with pytest.raises(ValueError, match="allow_insecure"):
+            validate_relay_url("ws://relay.example.com")
+
+    def test_valid_ws_when_allow_insecure(self, monkeypatch):
+        monkeypatch.setattr(socket, "getaddrinfo", _fake_getaddrinfo("8.8.8.8"))
+        validate_relay_url("ws://relay.example.com", allow_insecure=True)
+
+    def test_allow_insecure_keeps_ssrf_guard(self):
+        with pytest.raises(ValueError, match="private or reserved"):
+            validate_relay_url("ws://127.0.0.1", allow_insecure=True)
 
     def test_rejects_http(self):
         with pytest.raises(ValueError, match="scheme"):
@@ -216,3 +227,131 @@ class TestIdentitySecurity:
         r = repr(bot)
         assert bot._private_key_hex not in r
         assert "nsec" not in r
+
+
+class TestIdentityFilePermissions:
+    """Identity files and the reveal audit log must be owner-only."""
+
+    def test_save_creates_file_0600(self, tmp_path):
+        path = tmp_path / "bot.nostrkey"
+        Identity.generate().save(str(path), "test-pass")
+        assert path.stat().st_mode & 0o777 == 0o600
+
+    def test_save_tightens_existing_file_to_0600(self, tmp_path):
+        path = tmp_path / "bot.nostrkey"
+        path.write_text("old")
+        path.chmod(0o644)
+        bot = Identity.generate()
+        bot.save(str(path), "test-pass")
+        assert path.stat().st_mode & 0o777 == 0o600
+        assert Identity.load(str(path), "test-pass").npub == bot.npub
+
+    def test_audit_log_is_0600_in_0700_dir(self, monkeypatch, tmp_path):
+        log = tmp_path / "audit" / "reveal_audit.log"
+        monkeypatch.setenv("NOSTRKEY_AUDIT_LOG", str(log))
+        monkeypatch.delenv("NOSTRKEY_REVEAL_CODE", raising=False)
+        with pytest.raises(PermissionError):
+            Identity.generate().export_nsec("x", "a purpose that is long enough")
+        assert log.stat().st_mode & 0o777 == 0o600
+        assert log.parent.stat().st_mode & 0o777 == 0o700
+
+    def test_audit_log_tightens_existing_file(self, monkeypatch, tmp_path):
+        log = tmp_path / "reveal_audit.log"
+        log.write_text("")
+        log.chmod(0o644)
+        monkeypatch.setenv("NOSTRKEY_AUDIT_LOG", str(log))
+        monkeypatch.delenv("NOSTRKEY_REVEAL_CODE", raising=False)
+        with pytest.raises(PermissionError):
+            Identity.generate().export_nsec("x", "a purpose that is long enough")
+        assert log.stat().st_mode & 0o777 == 0o600
+        assert len(log.read_text().splitlines()) == 1
+
+
+class TestPathValidation:
+    """_validate_path rejects paths that cannot be a regular identity file."""
+
+    def test_rejects_empty(self):
+        with pytest.raises(ValueError):
+            _validate_path("")
+
+    def test_rejects_nul_byte(self):
+        with pytest.raises(ValueError):
+            _validate_path("bot\x00.nostrkey")
+
+    def test_rejects_existing_directory(self, tmp_path):
+        with pytest.raises(ValueError, match="directory"):
+            Identity.generate().save(str(tmp_path), "test-pass")
+
+    def test_rejects_symlink(self, tmp_path):
+        target = tmp_path / "target"
+        target.write_text("keep")
+        link = tmp_path / "link.nostrkey"
+        link.symlink_to(target)
+        with pytest.raises(ValueError, match="symlink"):
+            Identity.generate().save(str(link), "test-pass")
+        assert target.read_text() == "keep"
+        with pytest.raises(ValueError, match="symlink"):
+            Identity.load(str(link), "test-pass")
+
+    def test_accepts_new_and_existing_file(self, tmp_path):
+        path = tmp_path / "bot.nostrkey"
+        assert _validate_path(str(path)) == str(path)
+        path.write_text("x")
+        assert _validate_path(str(path)) == str(path)
+
+
+class TestSchnorrInputValidation:
+    """BIP-340 input length and range checks."""
+
+    PRIV = bytes.fromhex("01" * 32)
+    MSG = bytes.fromhex("02" * 32)
+
+    def _sig(self):
+        return secp.schnorr_sign(self.PRIV, self.MSG)
+
+    def test_valid_signature_verifies(self):
+        assert secp.schnorr_verify(secp.private_to_public(self.PRIV), self.MSG, self._sig())
+
+    def test_verify_rejects_wrong_length_pubkey(self):
+        pub = secp.private_to_public(self.PRIV)
+        sig = self._sig()
+        assert secp.schnorr_verify(b"\x00" + pub, self.MSG, sig) is False
+        assert secp.schnorr_verify(pub[1:], self.MSG, sig) is False
+
+    def test_verify_rejects_pubkey_x_at_or_above_p(self):
+        sig = self._sig()
+        assert secp.schnorr_verify(secp.P.to_bytes(32, "big"), self.MSG, sig) is False
+        assert secp.schnorr_verify(b"\xff" * 32, self.MSG, sig) is False
+
+    def test_verify_rejects_wrong_length_message(self):
+        pub = secp.private_to_public(self.PRIV)
+        sig = secp.schnorr_sign(self.PRIV, self.MSG)
+        assert secp.schnorr_verify(pub, self.MSG + b"\x00", sig) is False
+        assert secp.schnorr_verify(pub, self.MSG[:31], sig) is False
+
+    def test_verify_rejects_wrong_length_signature(self):
+        pub = secp.private_to_public(self.PRIV)
+        sig = self._sig()
+        assert secp.schnorr_verify(pub, self.MSG, sig + b"\x00") is False
+        assert secp.schnorr_verify(pub, self.MSG, sig[:63]) is False
+        assert secp.schnorr_verify(pub, self.MSG, b"\x00" + sig) is False
+
+    def test_sign_rejects_wrong_length_message(self):
+        with pytest.raises(ValueError):
+            secp.schnorr_sign(self.PRIV, self.MSG[:31])
+
+    def test_sign_raises_when_self_verification_fails(self, monkeypatch):
+        monkeypatch.setattr(secp, "schnorr_verify", lambda *a: False)
+        with pytest.raises(RuntimeError, match="self-verification"):
+            secp.schnorr_sign(self.PRIV, self.MSG)
+
+    def test_ecdh_rejects_wrong_length_pubkey(self):
+        pub = secp.private_to_public(self.PRIV)
+        with pytest.raises(ValueError, match="Invalid public key"):
+            secp.ecdh(self.PRIV, b"\x00" + pub)
+        with pytest.raises(ValueError, match="Invalid public key"):
+            secp.ecdh(self.PRIV, pub[:31])
+
+    def test_ecdh_rejects_pubkey_x_at_or_above_p(self):
+        with pytest.raises(ValueError, match="Invalid public key"):
+            secp.ecdh(self.PRIV, (secp.P + 1).to_bytes(32, "big"))
