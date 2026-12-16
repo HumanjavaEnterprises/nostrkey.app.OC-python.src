@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.3.6] - 2026-12-16
+
+### Fixed
+
+- Replaced the retired NostrKeep relay in the `RelayClient` docstring and a security test fixture with `wss://relay.nostrkey.com`, the NIP-46 bunker relay (kind 24133). Added a test that fails if a shipped file names the retired relay.
+
 ## 0.3.5 — 2026-07-21
 
 ### Security

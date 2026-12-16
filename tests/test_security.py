@@ -119,7 +119,7 @@ class TestRelayValidation:
         monkeypatch.setattr(
             socket, "getaddrinfo", _fake_getaddrinfo("8.8.8.8", "2606:4700::1111")
         )
-        validate_relay_url("wss://relay.nostrkeep.com")
+        validate_relay_url("wss://relay.nostrkey.com")
 
     def test_rejects_unresolvable_hostname(self, monkeypatch):
         def fail(host, port, *args, **kwargs):
