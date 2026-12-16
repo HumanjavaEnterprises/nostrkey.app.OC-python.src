@@ -246,6 +246,21 @@ class TestIdentityFilePermissions:
         assert path.stat().st_mode & 0o777 == 0o600
         assert Identity.load(str(path), "test-pass").npub == bot.npub
 
+    @pytest.mark.skipif(not hasattr(os, "fchmod"), reason="needs os.fchmod")
+    def test_save_tightens_the_opened_file_not_the_path(self, monkeypatch, tmp_path):
+        """Mode is set on the open descriptor, so a path swapped after the
+        open cannot redirect the chmod to another file."""
+        path = tmp_path / "bot.nostrkey"
+        path.write_text("old")
+        path.chmod(0o644)
+
+        def no_path_chmod(*args, **kwargs):
+            raise AssertionError("chmod by path")
+
+        monkeypatch.setattr(os, "chmod", no_path_chmod)
+        Identity.generate().save(str(path), "test-pass")
+        assert path.stat().st_mode & 0o777 == 0o600
+
     def test_audit_log_is_0600_in_0700_dir(self, monkeypatch, tmp_path):
         log = tmp_path / "audit" / "reveal_audit.log"
         monkeypatch.setenv("NOSTRKEY_AUDIT_LOG", str(log))

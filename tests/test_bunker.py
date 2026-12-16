@@ -296,3 +296,83 @@ async def test_sign_event_rejects_malformed_event(monkeypatch):
     client = await _connected_client(monkeypatch, make_signing_responder(mutate))
     with pytest.raises(ValueError, match="malformed"):
         await client.sign_event(kind=1, content="hello")
+
+
+async def test_malformed_relay_messages_are_skipped(monkeypatch):
+    garbage = [
+        "not json",
+        json.dumps({"not": "a list"}),
+        json.dumps([]),
+        json.dumps(["NOTICE"]),
+        json.dumps(["EVENT", "x"]),
+    ]
+    inner = make_signing_responder()
+
+    def responder(ws, msg):
+        out = inner(ws, msg)
+        if json.loads(msg)[0] != "EVENT":
+            return out
+        sub_id = json.loads(ws.sent[0])[1]
+        return garbage + [json.dumps(["EVENT", sub_id, "a string event"])] + out
+
+    responder.remote_pub = inner.remote_pub
+    client = await _connected_client(monkeypatch, responder)
+    signed = await client.sign_event(kind=1, content="hello")
+    assert signed.content == "hello"
+
+
+async def test_response_wrapper_with_bad_signature_is_ignored(monkeypatch):
+    inner = make_signing_responder()
+    state = {"tamper": False}
+
+    def responder(ws, msg):
+        out = inner(ws, msg)
+        if not state["tamper"]:
+            return out
+        tampered = []
+        for raw in out:
+            data = json.loads(raw)
+            if data[0] == "EVENT":
+                data[2]["sig"] = "00" * 64
+            tampered.append(json.dumps(data))
+        return tampered
+
+    responder.remote_pub = inner.remote_pub
+    client = await _connected_client(monkeypatch, responder)
+    state["tamper"] = True
+    with pytest.raises(TimeoutError):
+        await client._send_request("get_public_key", [], timeout=0.2)
+
+
+async def test_non_object_response_is_ignored(monkeypatch):
+    """A signer reply that decrypts to a JSON list must not crash the client."""
+    remote_priv, remote_pub = generate_keypair()
+    base = make_signer_responder(remote_priv, remote_pub)
+    state = {"connected": False}
+
+    def responder(ws, msg):
+        data = json.loads(msg)
+        if data[0] != "EVENT" or not state["connected"]:
+            return base(ws, msg)
+        evt = data[1]
+        ciphertext = encrypt(remote_priv, evt["pubkey"], json.dumps(["not", "an", "object"]))
+        wrapper = sign_event(
+            remote_priv,
+            UnsignedEvent(kind=24133, content=ciphertext, tags=[["p", evt["pubkey"]]]),
+        )
+        return [json.dumps(["EVENT", base.state["sub_id"], wrapper.to_dict()])]
+
+    responder.remote_pub = remote_pub
+    client = await _connected_client(monkeypatch, responder)
+    state["connected"] = True
+    with pytest.raises(TimeoutError):
+        await client._send_request("get_public_key", [], timeout=0.2)
+
+
+async def test_sign_event_rejects_non_json_result(monkeypatch):
+    remote_priv, remote_pub = generate_keypair()
+    responder = make_signer_responder(remote_priv, remote_pub, result="not json")
+    responder.remote_pub = remote_pub
+    client = await _connected_client(monkeypatch, responder)
+    with pytest.raises(ValueError, match="malformed"):
+        await client.sign_event(kind=1, content="hello")
