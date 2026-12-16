@@ -5,7 +5,7 @@
   "summary": "Cryptographic identity SDK for AI agents: generate Nostr keypairs, sign events, encrypt messages, persist identity",
   "author": {
     "name": "Humanjava Enterprises",
-    "url": "https://loginwithnostr.com/python-agents"
+    "url": "https://nse.dev/python-agents.html"
   },
   "license": "MIT",
   "acceptLicenseTerms": true,
@@ -18,7 +18,7 @@
     "signing",
     "encryption",
     "nip-01",
-    "nip-04",
+    "nip-06",
     "nip-19",
     "nip-44",
     "nip-46",

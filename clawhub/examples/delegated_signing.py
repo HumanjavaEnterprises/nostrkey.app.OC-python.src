@@ -23,7 +23,11 @@ async def main():
         kind=1,
         content="This message was co-signed by my human sponsor",
     )
-    print(f"Event signed: {signed.id}")
+    if signed is None:
+        print("The signer declined the request")
+    else:
+        print(f"Event signed: {signed.id}")
+    await bunker.disconnect()
 
 
 if __name__ == "__main__":

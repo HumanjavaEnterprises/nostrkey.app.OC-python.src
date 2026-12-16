@@ -22,6 +22,6 @@ print(f"\nCiphertext: {ciphertext[:40]}...")
 plaintext = decrypt(
     recipient_nsec=bob.nsec,
     sender_npub=alice.npub,
-    ciphertext=ciphertext,
+    ciphertext_b64=ciphertext,
 )
 print(f"Decrypted:  {plaintext}")

@@ -15,6 +15,8 @@ Most OpenClaw deployments today have three gaps that block skill adoption:
 | File | Purpose | Where to Put It |
 |------|---------|-----------------|
 | `nostrkey-SKILL.md` | Agent-facing skill definition. Teaches the agent how to use the `nostrkey` SDK: generate keys, sign events, encrypt, import/export. | Copy into OC workspace root |
+| `setup-identity.py` | Standalone script the skill file tells the agent to run: creates or restores the identity and saves it encrypted. | Copy into OC workspace root |
+| `show-identity.py` | Standalone script that prints the saved npub. No passphrase needed. | Copy into OC workspace root |
 | `TOOLS-snippet.md` | A block to paste into your agent's `TOOLS.md` so it knows the skill file exists and where to find it. | Paste into your existing `TOOLS.md` |
 
 ## Setup
@@ -33,7 +35,7 @@ Then rebuild:
 docker compose build --no-cache <your-oc-service> && docker compose up -d <your-oc-service>
 ```
 
-### Step 2: Copy the skill file into the workspace
+### Step 2: Copy the skill file and scripts into the workspace
 
 The workspace path varies by deployment. Find yours:
 
@@ -41,11 +43,15 @@ The workspace path varies by deployment. Find yours:
 docker exec <container> find /home -name "BOOTSTRAP.md" -type f 2>/dev/null
 ```
 
-The directory containing `BOOTSTRAP.md` is your OC workspace root. Copy the skill file there:
+The directory containing `BOOTSTRAP.md` is your OC workspace root. Copy the skill file and the two scripts there:
 
 ```bash
 docker cp support_skills/nostrkey-SKILL.md <container>:/path/to/workspace/nostrkey-SKILL.md
+docker cp support_skills/setup-identity.py <container>:/path/to/workspace/setup-identity.py
+docker cp support_skills/show-identity.py <container>:/path/to/workspace/show-identity.py
 ```
+
+The skill file and both scripts use the workspace path `/home/openclaw/.openclaw/workspace`. Edit that path in them if yours differs.
 
 Or mount it as a volume in your `docker-compose.yml`:
 
@@ -76,6 +82,7 @@ This approach isn't specific to nostrkey. Any OC skill can ship a `support_skill
 support_skills/
 ├── README.md           ← deployment guide (this file)
 ├── <skill>-SKILL.md    ← agent-facing skill definition
+├── *.py                ← standalone scripts the skill file runs (optional)
 └── TOOLS-snippet.md    ← paste into TOOLS.md so the agent can find it
 ```
 

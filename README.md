@@ -4,9 +4,7 @@
 
 A Python SDK for OpenClaw AI entities to generate Nostr keypairs, sign events, encrypt data, and manage their own identity on the Nostr protocol.
 
-Zero C dependencies. `pip install nostrkey` just works.
-
-> **Coordinated 2026-07 correctness release.** The whole Nostr library family was audited together and is now verified against a shared spine of known-answer test vectors (NIP-44 v2, NIP-49, NIP-19 TLV, BIP-340) so encode/decode bugs can't hide inside self-round-trip tests. nostrkey carries that vector spine. These fixes are published on PyPI. See [`CHANGELOG.md`](./CHANGELOG.md).
+No C compiler needed. `pip install nostrkey` just works. Release notes are in [`CHANGELOG.md`](./CHANGELOG.md).
 
 ## Why?
 
@@ -99,7 +97,7 @@ ciphertext = encrypt(
 plaintext = decrypt(
     recipient_nsec=bot.nsec,
     sender_npub="npub1abc...",
-    ciphertext=ciphertext
+    ciphertext_b64=ciphertext
 )
 ```
 
@@ -114,9 +112,12 @@ async def delegated_sign():
     bunker = BunkerClient(bot.private_key_hex)
     await bunker.connect("bunker://npub1human...?relay=wss://relay.damus.io")
 
-    # Request the human to sign an event
+    # Request the human to sign an event (None if the signer declines)
     signed = await bunker.sign_event(kind=1, content="Human-approved message")
+    await bunker.disconnect()
 ```
+
+The bunker relay must be `wss://`. Requests time out after 60 seconds by default.
 
 ## Modules
 
@@ -135,11 +136,12 @@ async def delegated_sign():
 | NIP | What | Status |
 |-----|------|--------|
 | NIP-01 | Basic protocol (events, signing) | Implemented |
-| NIP-04 | Encrypted DMs (legacy) | Implemented |
 | NIP-06 | Key derivation from seed phrase | Implemented |
-| NIP-19 | bech32 encoding (npub/nsec/note) | Implemented |
-| NIP-44 | Versioned encryption | Implemented |
-| NIP-46 | Nostr Connect (bunker) | Implemented |
+| NIP-19 | bech32 encoding (npub and nsec only) | Implemented |
+| NIP-44 | Versioned encryption (v2) | Implemented |
+| NIP-46 | Nostr Connect (bunker), client side | Implemented |
+
+NIP-04 (legacy encrypted DMs) is not implemented. All encryption is NIP-44.
 
 ## Security
 
@@ -153,7 +155,7 @@ v0.2.0 was red-team audited with 15 findings fixed, and 0.3.8 hardened how relay
 - **Not constant-time**: the pure-Python Schnorr arithmetic is not constant-time (see SECURITY.md)
 - **Bunker response verification** confirms signer pubkey matches expected remote, and that a returned signed event verifies and matches the request
 - **NIP-44 spec compliance**: correct padding algorithm and ECDH output
-- **Constant-time comparisons** via `hmac.compare_digest` for all secret checks
+- **Constant-time comparisons** (`hmac.compare_digest`, `secrets.compare_digest`) for MAC, event id and reveal code checks
 - **No key material in logs**: bunker logs scrubbed to DEBUG with type-only info
 - **BIP-39 seed phrases** with correct y-parity BIP-32 derivation and zero-key guards
 - **Portable encrypted tokens** using the same ChaCha20-Poly1305 AEAD as file save
@@ -203,6 +205,9 @@ print(f'Saved. npub: {me.npub}')
 
 The agent can then load the identity at runtime:
 ```python
+import os
+from nostrkey import Identity
+
 me = Identity.load("my-identity.nostrkey", passphrase=os.environ["NOSTRKEY_PASSPHRASE"])
 ```
 
@@ -268,9 +273,9 @@ Don't paste raw nsec keys into the OC chat UI. Instead:
 ## Links
 
 - **PyPI:** https://pypi.org/project/nostrkey/
-- **ClawHub:** https://clawhub.ai/skills/nostrkey
+- **ClawHub:** https://clawhub.ai/vveerrgg/nostrkey
 - **Docs:** https://nostrkey.com/python
-- **OpenClaw:** https://loginwithnostr.com/python-agents
+- **OpenClaw:** https://nse.dev/python-agents.html
 
 ## License
 

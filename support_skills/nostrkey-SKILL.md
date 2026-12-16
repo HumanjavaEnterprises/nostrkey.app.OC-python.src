@@ -1,6 +1,6 @@
 ---
 name: nostrkey
-description: Cryptographic identity SDK for AI agents: generate Nostr keypairs, sign events, encrypt messages, BIP-39 seed phrases, portable backup tokens. Zero C dependencies.
+description: Cryptographic identity SDK for AI agents: generate Nostr keypairs, sign events, encrypt messages, BIP-39 seed phrases, portable backup tokens. No C compiler needed.
 version: 0.3.8
 metadata:
   openclaw:
@@ -156,7 +156,7 @@ ciphertext = encrypt(
 plaintext = decrypt(
     recipient_nsec=me.nsec,
     sender_npub="npub1sender...",
-    ciphertext=ciphertext
+    ciphertext_b64=ciphertext
 )
 ```
 

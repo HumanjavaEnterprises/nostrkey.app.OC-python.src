@@ -36,7 +36,7 @@ Two of these change default behaviour. Read them before upgrading.
 
 ### Fixed
 
-- Replaced the retired NostrKeep relay in the `RelayClient` docstring and a security test fixture with `wss://relay.nostrkey.com`, the NIP-46 bunker relay (kind 24133). Added a test that fails if a shipped file names the retired relay.
+- Replaced a retired relay URL in the `RelayClient` docstring and a security test fixture with `wss://relay.nostrkey.com`, the NIP-46 bunker relay (kind 24133). Added a test that fails if a shipped file names the retired relay.
 
 ## [0.3.5] - 2026-07-21
 
@@ -49,7 +49,7 @@ Two of these change default behaviour. Read them before upgrading.
   every OpenClaw package that depends on `nostrkey` inherited this cap, the
   vulnerable `cryptography` shipped across the whole family. The pin is now
   `cryptography>=48.0.1,<50.0` (resolves 49.0.0), which is the first line that
-  clears all four advisories. The full 108-test red-teamed suite and
+  clears all four advisories. The full red-teamed test suite and
   `pip-audit` are green on `cryptography` 49; no source changes were required
   (the SDK uses only stable `cryptography` primitives).
 

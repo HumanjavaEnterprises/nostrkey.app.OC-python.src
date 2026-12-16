@@ -262,7 +262,7 @@ ciphertext = encrypt(
 plaintext = decrypt(
     recipient_nsec=me.nsec,
     sender_npub="npub1sender...",
-    ciphertext=ciphertext
+    ciphertext_b64=ciphertext
 )
 ```
 
@@ -299,7 +299,7 @@ conversation, route the reveal through the gated path:
 
 ```python
 nsec = me.export_nsec(
-    confirmation_code=os.environ["NOSTRKEY_REVEAL_CODE_FROM_OPERATOR"],
+    confirmation_code=code_from_operator,  # the operator gives you this for each reveal
     purpose="paper backup before deploying this agent to production",
 )
 ```

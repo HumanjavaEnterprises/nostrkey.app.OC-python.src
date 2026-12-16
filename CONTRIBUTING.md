@@ -37,7 +37,7 @@ Run these and make sure they pass:
 
 ```bash
 python -m pytest -q
-python -m build
+pip install build && python -m build
 ```
 
 ## Pull requests
