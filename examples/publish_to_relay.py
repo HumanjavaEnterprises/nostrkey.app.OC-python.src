@@ -14,8 +14,8 @@ async def main():
     # Sign an event
     event = bot.sign_event(
         kind=1,
-        content="Live from an OpenClaw bot!",
-        tags=[["t", "openclaw"]],
+        content="Live from an AI agent!",
+        tags=[["t", "nostrkey"]],
     )
 
     # Publish to a relay

@@ -1,7 +1,7 @@
 # CLAUDE.md: nostrkey
 
 ## What this is
-Nostr identity SDK for OpenClaw AI agents: generate keys, sign events, encrypt data, request signatures from a NIP-46 bunker (client only). Part of the open-source OpenClaw Nostr toolkit. MIT licensed.
+Nostr identity SDK for AI agents: generate keys, sign events, encrypt data, request signatures from a NIP-46 bunker (client only). Part of NSE (Nostr Secure Enclave), see https://nse.dev. MIT licensed.
 
 ## Install
 ```
@@ -20,7 +20,7 @@ pip install build && python -m build     # sdist + wheel
 - `src/nostrkey/`: package source
 - `tests/`: pytest suite
 - `clawhub/`: ClawHub skill (SKILL.md, metadata.json, examples)
-- `support_skills/`: workspace files for OpenClaw deployments without `clawhub install`
+- `support_skills/`: workspace files for agent deployments without `clawhub install`
 - `examples/`: runnable SDK examples
 
 ## Conventions

@@ -4,15 +4,15 @@ build-backend = "hatchling.build"
 
 [project]
 name = "nostrkey"
-version = "0.3.8"
-description = "Nostr identity SDK for OpenClaw AI entities: generate keys, sign events, encrypt data"
+version = "0.3.9"
+description = "Nostr identity SDK for AI agents: generate keys, sign events, encrypt data"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"
 authors = [
     { name = "Humanjava Enterprises" },
 ]
-keywords = ["nostr", "cryptography", "identity", "ai", "openclaw", "nostrkey"]
+keywords = ["nostr", "cryptography", "identity", "ai", "agents", "nostrkey"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
@@ -41,10 +41,10 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://loginwithnostr.com/python-agents"
+Homepage = "https://nostrkey.com/python.html"
 Repository = "https://github.com/HumanjavaEnterprises/nostrkey.app.OC-python.src"
 Issues = "https://github.com/HumanjavaEnterprises/nostrkey.app.OC-python.src/issues"
-Documentation = "https://loginwithnostr.com/python-agents"
+Documentation = "https://nse.dev/python-agents.html"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/nostrkey"]

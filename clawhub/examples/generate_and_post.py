@@ -13,15 +13,15 @@ async def main():
     # Introduce yourself (kind 0 = profile metadata)
     profile = bot.sign_event(
         kind=0,
-        content='{"name":"my-openclaw-bot","about":"An AI agent with its own Nostr identity"}',
+        content='{"name":"my-ai-agent","about":"An AI agent with its own Nostr identity"}',
         tags=[],
     )
 
     # Post a text note (kind 1)
     note = bot.sign_event(
         kind=1,
-        content="Hello from an OpenClaw bot!",
-        tags=[["t", "openclaw"]],
+        content="Hello from an AI agent!",
+        tags=[["t", "nostrkey"]],
     )
 
     # Publish both events

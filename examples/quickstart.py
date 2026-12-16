@@ -1,4 +1,4 @@
-"""Quick start example: create an OpenClaw bot identity and sign an event."""
+"""Quick start example: create an AI agent identity and sign an event."""
 
 from nostrkey import Identity
 
@@ -11,8 +11,8 @@ print()
 # Sign a text note (kind 1)
 event = bot.sign_event(
     kind=1,
-    content="Hello Nostr! I'm an OpenClaw bot with my own cryptographic identity.",
-    tags=[["t", "openclaw"], ["t", "nostrkey"]],
+    content="Hello Nostr! I'm an AI agent with my own cryptographic identity.",
+    tags=[["t", "agents"], ["t", "nostrkey"]],
 )
 
 print(f"Event ID: {event.id}")

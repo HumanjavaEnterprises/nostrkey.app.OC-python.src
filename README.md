@@ -1,8 +1,8 @@
-# NostrKey for OpenClaw
+# NostrKey for Python AI Agents
 
 **Give your AI its own cryptographic identity.**
 
-A Python SDK for OpenClaw AI entities to generate Nostr keypairs, sign events, encrypt data, and manage their own identity on the Nostr protocol.
+A Python SDK for AI agents to generate Nostr keypairs, sign events, encrypt data, and manage their own identity on the Nostr protocol.
 
 No C compiler needed. `pip install nostrkey` just works. Release notes are in [`CHANGELOG.md`](./CHANGELOG.md).
 
@@ -41,7 +41,7 @@ print(f"nsec: {bot.nsec}")
 # Sign a Nostr event
 event = bot.sign_event(
     kind=1,
-    content="Hello from an OpenClaw bot!",
+    content="Hello from an AI agent!",
     tags=[]
 )
 
@@ -163,11 +163,11 @@ v0.2.0 was red-team audited with 15 findings fixed, and 0.3.8 hardened how relay
 
 **Dependencies:** `cryptography` (OpenSSL-backed, ships binary wheels), `websockets`, `bech32`, `mnemonic`. No C compiler required.
 
-## OpenClaw Deployment
+## Agent Container Deployment
 
 ### Quick Start (ClawHub)
 
-If your OC version supports it:
+If your agent runtime supports ClawHub skills:
 
 ```bash
 clawhub install nostrkey
@@ -175,7 +175,7 @@ clawhub install nostrkey
 
 ### Manual Setup
 
-Most OC deployments today can't use `clawhub install`: agents may not recognize the command, can't install pip packages at runtime (read-only filesystem), and can't discover files added to the workspace after bootstrap.
+Many agent container deployments can't use `clawhub install`: agents may not recognize the command, can't install pip packages at runtime (read-only filesystem), and can't discover files added to the workspace after bootstrap.
 
 The `support_skills/` folder contains ready-to-deploy workspace files that solve all three problems. See [`support_skills/README.md`](support_skills/README.md) for the full walkthrough.
 
@@ -183,15 +183,15 @@ The `support_skills/` folder contains ready-to-deploy workspace files that solve
 
 1. Add `nostrkey` to your Dockerfile:
    ```dockerfile
-   RUN pip3 install --no-cache-dir --break-system-packages "nostrkey>=0.3.8"
+   RUN pip3 install --no-cache-dir --break-system-packages "nostrkey>=0.3.9"
    ```
 2. Add `NOSTRKEY_PASSPHRASE=yourpassphrase` to your `.env` file so the agent can sign autonomously without asking the operator each time
-3. Copy `support_skills/setup-identity.py`, `support_skills/show-identity.py`, and `support_skills/nostrkey-SKILL.md` into your OC workspace
+3. Copy `support_skills/setup-identity.py`, `support_skills/show-identity.py`, and `support_skills/nostrkey-SKILL.md` into your agent workspace
 4. Paste the snippet from `support_skills/TOOLS-snippet.md` into your agent's `TOOLS.md` so it knows the skill exists
 
 ### Import an Existing Identity
 
-To import keys into a running OC container from the host (keeps your nsec out of chat):
+To import keys into a running agent container from the host (keeps your nsec out of chat):
 
 ```bash
 docker exec -i <container> python3 -c "
@@ -226,21 +226,21 @@ The npub is public: your agent can share it freely. The nsec and passphrase are 
 
 ## FAQ
 
-### Why can't my OC agent find `nostrkey-SKILL.md` after I copy it in?
+### Why can't my agent find `nostrkey-SKILL.md` after I copy it in?
 
-Most OC agents don't have a file-listing tool. They only "know about" files that were present at workspace bootstrap or that are explicitly referenced in boot documents (`BOOTSTRAP.md`, `TOOLS.md`, etc.).
+Most agents don't have a file-listing tool. They only "know about" files that were present at workspace bootstrap or that are explicitly referenced in boot documents (`BOOTSTRAP.md`, `TOOLS.md`, etc.).
 
 **Fix:** Paste the snippet from `support_skills/TOOLS-snippet.md` into your agent's `TOOLS.md`. Include the **full absolute path** to the skill file. Smaller models (e.g., Qwen3 8B) may not construct the correct path from just a filename.
 
 ### Why doesn't `clawhub install nostrkey` work?
 
-Not all OC deployments support `clawhub install` yet. Smaller local models (e.g., Qwen3 8B) may not recognize it as a command.
+Not all agent deployments support `clawhub install` yet. Smaller local models (e.g., Qwen3 8B) may not recognize it as a command.
 
 **Fix:** Use the manual setup in `support_skills/`. See [`support_skills/README.md`](support_skills/README.md).
 
 ### Why can't my agent run `pip install nostrkey`?
 
-OC containers typically run with read-only root filesystems. The agent can execute Python code but cannot install packages.
+Agent containers typically run with read-only root filesystems. The agent can execute Python code but cannot install packages.
 
 **Fix:** Bake `nostrkey` into your Docker image at build time.
 
@@ -260,11 +260,11 @@ Smaller models may fail to match exact text when using edit tools, then retry en
 
 The passphrase protects your agent's private key. If it stays in the conversation history, anyone with access to the chat logs could use it to unlock the identity file.
 
-**Fix:** Delete the message containing the passphrase using the trash icon in the OC control UI. The setup script (v0.2.6+) reminds operators to do this after setup completes.
+**Fix:** Delete the message containing the passphrase using the trash icon in the agent control UI. The setup script (v0.2.6+) reminds operators to do this after setup completes.
 
 ### How do I import existing keys without exposing my nsec in chat?
 
-Don't paste raw nsec keys into the OC chat UI. Instead:
+Don't paste raw nsec keys into the agent chat UI. Instead:
 
 - **Seed phrase** (recommended): Use `setup-identity.py restore 'word1 word2 ...' passphrase`. Seed phrases are the standard recovery mechanism. Generate them during initial setup with `Identity.generate_with_seed()`.
 - **From the host**: Import via `docker exec` (see "Import an Existing Identity" above).
@@ -274,8 +274,9 @@ Don't paste raw nsec keys into the OC chat UI. Instead:
 
 - **PyPI:** https://pypi.org/project/nostrkey/
 - **ClawHub:** https://clawhub.ai/vveerrgg/nostrkey
-- **Docs:** https://nostrkey.com/python
-- **OpenClaw:** https://nse.dev/python-agents.html
+- **Docs:** https://nse.dev/python-agents.html
+- **Homepage:** https://nostrkey.com/python.html
+- **NSE (Nostr Secure Enclave):** https://nse.dev
 
 ## License
 

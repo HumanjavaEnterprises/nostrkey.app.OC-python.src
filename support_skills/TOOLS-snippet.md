@@ -11,7 +11,7 @@ This tells the agent that the nostrkey skill is available and gives it the expli
 
 ## Paste this into your TOOLS.md:
 
-Replace `/home/openclaw/.openclaw/workspace` with your actual OC workspace path if different.
+Replace `/home/openclaw/.openclaw/workspace` with your actual agent workspace path if different.
 
 ```markdown
 ## Available Skills

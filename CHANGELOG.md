@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.3.9] - 2026-12-16
+
+Docs, docstring and metadata corrections. No behaviour change.
+
+### Changed
+
+- `BunkerClient` docstrings now say NIP-44 only. The package has no NIP-04 code.
+- `Identity.load` docstring now matches the code: it reads version 2 and version 3 files and rejects version 1.
+- `_chacha20` module docstring describes it as the ChaCha20 implementation NIP-44 uses, not a fallback.
+- Package metadata: Homepage is https://nostrkey.com/python.html and Documentation is https://nse.dev/python-agents.html.
+- Docs, examples, the ClawHub bundle and support skills describe the package for AI agents in general instead of one agent framework. ClawHub frontmatter keys and workspace paths are unchanged.
+
 ## [0.3.8] - 2026-12-16
 
 ### Security
